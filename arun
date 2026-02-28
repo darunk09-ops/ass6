@@ -1,0 +1,170 @@
+# ==========================================
+# CYS5550 - Week 6 NLP Assignment
+# Options A, B, and C
+# ==========================================
+
+import torch
+from transformers import AutoTokenizer, AutoModelForCausalLM
+
+# ------------------------------------------
+# Load TinyLlama Model
+# ------------------------------------------
+
+model_name = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+
+print("Loading model... Please wait.")
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+model = AutoModelForCausalLM.from_pretrained(model_name)
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model.to(device)
+
+print("Model loaded successfully!")
+print("Running on:", device)
+print("=" * 60)
+
+
+# ==========================================
+# OPTION A - CUSTOMER SUPPORT CLASSIFIER
+# ==========================================
+
+def classify_ticket(ticket_text):
+    prompt = f"""
+You are a customer support classifier.
+
+Classify the following ticket into ONE category:
+Billing, Technical, Account, Shipping, General.
+
+Ticket:
+"{ticket_text}"
+
+Return ONLY the category name.
+"""
+
+    inputs = tokenizer(prompt, return_tensors="pt").to(device)
+    outputs = model.generate(**inputs, max_new_tokens=20)
+    response = tokenizer.decode(outputs[0], skip_special_tokens=True)
+    return response.split("\n")[-1].strip()
+
+
+print("OPTION A - Customer Support Classification")
+print("-" * 60)
+
+tickets = [
+    ("I was charged twice for my subscription", "Billing"),
+    ("My app crashes when I try to open it", "Technical"),
+    ("I can't log into my account", "Account"),
+    ("Where is my package?", "Shipping"),
+]
+
+correct = 0
+
+for text, label in tickets:
+    prediction = classify_ticket(text)
+    print(f"Text: {text}")
+    print(f"Predicted: {prediction}")
+    print(f"Actual: {label}\n")
+
+    if label.lower() in prediction.lower():
+        correct += 1
+
+print("Option A Accuracy:", correct / len(tickets))
+print("=" * 60)
+
+
+# ==========================================
+# OPTION B - NEWS ARTICLE CLASSIFIER
+# ==========================================
+
+def classify_news(article_text):
+    prompt = f"""
+You are a news classifier.
+
+Classify the article into ONE category:
+Politics, Sports, Technology, Entertainment, Business.
+
+Article:
+"{article_text}"
+
+Return ONLY the category name.
+"""
+
+    inputs = tokenizer(prompt, return_tensors="pt").to(device)
+    outputs = model.generate(**inputs, max_new_tokens=20)
+    response = tokenizer.decode(outputs[0], skip_special_tokens=True)
+    return response.split("\n")[-1].strip()
+
+
+print("OPTION B - News Classification")
+print("-" * 60)
+
+articles = [
+    ("The president met with foreign leaders to discuss new trade agreements.", "Politics"),
+    ("The Lakers won their third straight game last night.", "Sports"),
+    ("Apple released its new AI-powered processor.", "Technology"),
+    ("The new Marvel movie broke box office records.", "Entertainment"),
+]
+
+correct = 0
+
+for text, label in articles:
+    prediction = classify_news(text)
+    print(f"Text: {text}")
+    print(f"Predicted: {prediction}")
+    print(f"Actual: {label}\n")
+
+    if label.lower() in prediction.lower():
+        correct += 1
+
+print("Option B Accuracy:", correct / len(articles))
+print("=" * 60)
+
+
+# ==========================================
+# OPTION C - RECIPE CUISINE CLASSIFIER
+# ==========================================
+
+def classify_recipe(recipe_text):
+    prompt = f"""
+You are a food classification expert.
+
+Classify the following recipe into ONE cuisine:
+Italian, Indian, Chinese, Mexican, American.
+
+Recipe:
+"{recipe_text}"
+
+Return ONLY the cuisine name.
+"""
+
+    inputs = tokenizer(prompt, return_tensors="pt").to(device)
+    outputs = model.generate(**inputs, max_new_tokens=20)
+    response = tokenizer.decode(outputs[0], skip_special_tokens=True)
+    return response.split("\n")[-1].strip()
+
+
+print("OPTION C - Recipe Cuisine Classification")
+print("-" * 60)
+
+recipes = [
+    ("Pasta with tomato sauce, olive oil, garlic, and parmesan cheese.", "Italian"),
+    ("Chicken curry with turmeric, cumin, and garam masala.", "Indian"),
+    ("Tacos filled with beef, salsa, and guacamole.", "Mexican"),
+    ("Fried rice with soy sauce and vegetables.", "Chinese"),
+]
+
+correct = 0
+
+for text, label in recipes:
+    prediction = classify_recipe(text)
+    print(f"Recipe: {text}")
+    print(f"Predicted: {prediction}")
+    print(f"Actual: {label}\n")
+
+    if label.lower() in prediction.lower():
+        correct += 1
+
+print("Option C Accuracy:", correct / len(recipes))
+print("=" * 60)
+
+print("Program Finished Successfully.")
